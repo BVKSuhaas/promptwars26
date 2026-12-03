@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { BackgroundLayer, BackgroundPicker, BackgroundTrigger } from "../src/background/Background";
+import { BACKGROUNDS, BACKGROUND_KEY, BACKGROUND_MOTION_KEY, PARTICLES, canAnimateBackground, parseBackground, readBackground, readMotionPaused, writePreference } from "../src/background/preferences";
+
+assert.deepEqual(BACKGROUNDS.map(({ id }) => id), ["still", "water", "snow", "starfield", "aurora"]);
+assert.equal(BACKGROUNDS[0].name, "Plain black");
+const picker = renderToStaticMarkup(createElement(BackgroundPicker));
+assert.match(picker, /aria-pressed="true"[^>]*><span class="cos-background-preview cos-background-preview--still"/);
+assert.doesNotMatch(picker, /Gold Dust/);
+assert.doesNotThrow(() => renderToStaticMarkup(createElement(BackgroundTrigger)));
+for (const { id } of BACKGROUNDS) assert.equal(parseBackground(id), id);
+for (const invalid of [undefined, null, "", "gold-dust", "cosmic", "SNOW", {}, 1, "__proto__"]) assert.equal(parseBackground(invalid), "still");
+assert.equal(readBackground(), "still");
+assert.equal(readBackground({ getItem: () => { throw new Error("blocked"); } }), "still");
+assert.equal(readBackground({ getItem: () => "gold-dust" }), "still", "Legacy selection maps to plain black");
+assert.equal(readMotionPaused({ getItem: () => { throw new Error("blocked"); } }), false);
+const values = new Map<string, string>();
+const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+for (const { id } of BACKGROUNDS) {
+  assert.equal(writePreference(storage, BACKGROUND_KEY, id), true);
+  assert.equal(readBackground(storage), id, "Explicit selections survive storage reads");
+  for (const reduced of [false, true]) for (const paused of [false, true]) for (const visible of [false, true]) {
+    assert.equal(canAnimateBackground(id, reduced, paused, visible), id !== "still" && !reduced && !paused && visible);
+  }
+  const html = renderToStaticMarkup(createElement(BackgroundLayer, { kind: id, animate: false }));
+  assert.match(html, /aria-hidden="true"/);
+  assert.match(html, /data-motion="paused"/);
+  assert.equal((html.match(/class="cos-background-particle"/g) || []).length, ["snow", "starfield"].includes(id) ? 64 : 0);
+  assert.equal((html.match(/class="cos-water-ripple"/g) || []).length, id === "water" ? 6 : 0);
+  assert.equal((html.match(/class="cos-aurora-ribbon /g) || []).length, id === "aurora" ? 2 : 0);
+  assert.doesNotMatch(html, /cos-dust/);
+  if (id === "still") assert.doesNotMatch(html, /<i[ >]/);
+}
+const black = renderToStaticMarkup(createElement(BackgroundLayer, { kind: "still", animate: true }));
+assert.match(black, /data-motion="paused"/);
+assert.doesNotMatch(black, /<i[ >]/);
+assert.equal(writePreference(storage, BACKGROUND_MOTION_KEY, "true"), true);
+assert.equal(readMotionPaused(storage), true);
+assert.equal(writePreference(undefined, BACKGROUND_KEY, "snow"), false);
+assert.equal(writePreference({ setItem: () => { throw new Error("quota"); } }, BACKGROUND_KEY, "snow"), false);
+assert.equal(PARTICLES.length, 64);
+assert.ok(PARTICLES.every((point) => point.x >= 0 && point.x <= 100 && point.y >= 0 && point.y <= 100));
+const source = readFileSync("src/background/Background.tsx", "utf8");
+assert.doesNotMatch(source, /gold-dust|DustTrail|pointermove|pointerdown|pointerup|mousemove|requestAnimationFrame|setInterval|setTimeout|<canvas/);
+assert.equal(existsSync("src/background/dustTrail.ts"), false);
+assert.match(source, /attributeFilter: \["data-reduced-motion"\]/);
+assert.match(source, /visibilitychange/);
+assert.match(source, /removeEventListener\("storage"/);
+assert.match(source, /observer\.disconnect\(\)/);
+const css = readFileSync("src/background/background.css", "utf8");
+assert.doesNotMatch(css, /gold-dust|cos-dust|cos-gold-drift/);
+assert.match(css, /\.cos-background--still \{ background: #000; \}/);
+assert.match(css, /pointer-events: none/);
+assert.match(css, /#root \{[^}]*isolation: isolate/);
+assert.match(css, /\.cos-background \{[^}]*z-index: -1/);
+assert.match(css, /prefers-reduced-motion: reduce/);
+assert.match(css, /data-reduced-motion="true"/);
+assert.match(css, /animation-play-state: paused/);
+assert.match(css, /nth-child\(n\+41\)/);
+assert.match(readFileSync("src/main.tsx", "utf8"), /<BackgroundProvider><App \/><\/BackgroundProvider>/);
+assert.match(readFileSync("src/components/AppMenu.tsx", "utf8"), /<BackgroundPicker \/>/);
+assert.match(readFileSync("src/components/SetupFrame.tsx", "utf8"), /<BackgroundTrigger\/>/);
+console.log("PASS: five backgrounds; plain black default and legacy migration; preserved explicit selections; 40 motion states; blank static black; retained Water/Snowfall/Starfield/Aurora; no cursor implementation; persistence and shared integration.");

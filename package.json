@@ -1,0 +1,39 @@
+{
+  "name": "careeros",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "db:prepare": "tsx server/account-migrate.ts",
+    "dev": "pnpm db:prepare && tsx server/main.ts",
+    "build": "vite build",
+    "start": "pnpm db:prepare && NODE_ENV=production tsx server/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/smoke.ts && tsx tests/gemini-buddy.ts && tsx tests/accounts.ts && tsx tests/workspace-sync.ts && tsx tests/theme.ts && tsx tests/account-reliability.tsx && tsx tests/background.ts && tsx tests/live-details.ts && tsx tests/published-account-origin.ts && tsx tests/guest-api.ts",
+    "test:hmr": "tsx tests/hmr.ts",
+    "check": "pnpm typecheck && pnpm build",
+    "test:headings": "tsx tests/account-headings.ts",
+    "test:background-browser": "node tests/background-browser.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "1.30.0",
+    "express": "4.21.2",
+    "lucide-react": "0.468.0",
+    "mysql2": "3.26.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-markdown": "9.0.3",
+    "remark-gfm": "4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.3",
+    "@types/node": "22.10.2",
+    "@types/react": "19.0.3",
+    "@types/react-dom": "19.0.2",
+    "@vitejs/plugin-react": "4.3.4",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "vite": "6.0.5"
+  }
+}

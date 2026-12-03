@@ -1,0 +1,105 @@
+{
+  "checkedAt": "2026-12-03T06:00:35.972Z",
+  "evidence": [
+    {
+      "route": "/api/ai",
+      "action": "paths",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 331,
+      "fields": [
+        "paths"
+      ]
+    },
+    {
+      "route": "/api/ai",
+      "action": "map",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 258,
+      "fields": [
+        "nodes",
+        "tasks"
+      ]
+    },
+    {
+      "route": "/api/ai",
+      "action": "project",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 109,
+      "fields": [
+        "title",
+        "steps",
+        "minutes"
+      ]
+    },
+    {
+      "route": "/api/agent",
+      "action": "chat",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 105,
+      "fields": [
+        "text",
+        "tasks"
+      ],
+      "textPreview": "Maya, you are not a failed version of someone else. A busy or difficult week does not erase your progress. You"
+    },
+    {
+      "route": "/api/agent",
+      "action": "interview",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 114,
+      "fields": [
+        "text",
+        "tasks"
+      ],
+      "textPreview": "Thanks for putting your thinking into words, Maya. You gave us a starting point: “I made a class notice cleare"
+    },
+    {
+      "route": "/api/agent",
+      "action": "opportunities",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 101,
+      "fields": [
+        "types"
+      ]
+    },
+    {
+      "route": "/api/future",
+      "action": "timeline",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 164,
+      "fields": [
+        "events"
+      ]
+    },
+    {
+      "route": "/api/future",
+      "action": "letter",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 112,
+      "fields": [
+        "text",
+        "tasks"
+      ],
+      "textPreview": "Dear Maya,\n\nWhen I was where you are now, I wanted the whole answer at once. What helped was smaller: I made r"
+    },
+    {
+      "route": "/api/future",
+      "action": "futureChat",
+      "status": 200,
+      "source": "local",
+      "elapsedMs": 100,
+      "fields": [
+        "text"
+      ],
+      "textPreview": "When I was where you are now, I also wanted reassurance. I learned that someone else’s pace was not a fair mea"
+    }
+  ]
+}

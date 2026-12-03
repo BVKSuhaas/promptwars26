@@ -1,0 +1,631 @@
+/* CareerOS workspace craft layer. Import after styles.css and upgrades.css.
+   Buddy and the home hero retain their independent visual ownership.
+   Warm-neutral palette shared with the app theme.
+   Icons, linework and weight preserve semantic differences. Never use color alone to communicate selected/done states. */
+:root {
+  --ws-surface: var(--theme-surface);
+  --ws-surface-raised: var(--theme-surface);
+  --ws-edge: var(--theme-edge);
+  --ws-edge-strong: var(--theme-edge-strong);
+  --ws-shadow: 0 12px 30px color-mix(in srgb, var(--theme-bg) 14.12%, transparent), inset 0 1px 0 color-mix(in srgb, var(--theme-text) 3.14%, transparent);
+  --ws-ease: cubic-bezier(.22, 1, .36, 1);
+  --ws-fast: 160ms;
+  --ws-medium: 260ms;
+  --ws-enter: 440ms;
+}
+
+/* Quiet neutral canvas: no continuously repainted, blurred viewport decorations. */
+.app-shell.has-left-sidebar {
+  background: var(--theme-bg);
+}
+.app-shell.has-left-sidebar::before,
+.app-shell.has-left-sidebar::after {
+  content: none;
+  animation: none;
+  filter: none;
+}
+.app-workspace { min-width: 0; }
+.app-workspace > main { padding-inline: clamp(20px, 3.2vw, 52px); }
+
+/* Navigation frame: compact, legible, consistent with the workspace surfaces. */
+.has-left-sidebar .topbar {
+  min-height: 84px;
+  gap: 18px;
+  padding: 14px clamp(20px, 2.6vw, 42px);
+  border-bottom-color: var(--ws-edge);
+  background: var(--theme-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--theme-text) 1.18%, transparent);
+}
+.topbar .six-stage-tracker {
+  margin: 0;
+  gap: 3px;
+  padding-block: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-edge-strong) transparent;
+}
+.six-stage-tracker .tracker-item { flex: 0 0 auto; }
+.six-stage-tracker .tracker-item > button {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: color var(--ws-fast) ease, background-color var(--ws-fast) ease,
+    border-color var(--ws-fast) ease, transform var(--ws-fast) var(--ws-ease);
+}
+.six-stage-tracker .tracker-item button b { font-size: 14px !important; font-weight: 650; }
+.six-stage-tracker .tracker-item button > span {
+  box-shadow: none;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.six-stage-tracker .tracker-item > button.current {
+  border-color: color-mix(in srgb, var(--theme-accent) 23.92%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 5.10%, transparent);
+}
+.six-stage-tracker .tracker-item > button.current > span { box-shadow: none; }
+.six-stage-tracker .tracker-item > button:hover {
+  filter: none;
+  background-color: var(--ws-surface-raised);
+}
+.has-left-sidebar .topbar-right { gap: 12px; }
+.topbar :is(.icon-button, .sound-button, .menu-trigger, .menu-button) {
+  border-radius: 12px;
+  background: var(--ws-surface);
+  box-shadow: none;
+}
+.topbar .student-avatar {
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--theme-accent) 40.00%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 7.84%, transparent);
+}
+.topbar .bell-count { border: 2px solid var(--theme-bg); }
+
+.left-sidebar {
+  width: 280px;
+  height: 100dvh;
+  border-right-color: var(--ws-edge);
+  background: var(--theme-bg);
+}
+.sidebar-top { min-height: 84px; padding: 17px 20px; border-bottom-color: var(--ws-edge); }
+.sidebar-brand { padding: 4px 0; letter-spacing: -.045em; }
+.sidebar-brand > img { width: 34px; height: 34px; box-shadow: none; border-radius: 10px; }
+.sidebar-brand > span { color: var(--theme-text) !important; font-size: 21px !important; }
+.sidebar-brand > span > span { color: var(--theme-accent); font-size: inherit !important; }
+.sidebar-student-card {
+  margin: 18px 16px 5px;
+  padding: 15px;
+  border-color: var(--ws-edge-strong);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 3.14%, transparent);
+}
+.sidebar-student-row { align-items: flex-start; }
+.sidebar-student-row > strong { line-height: 1.4; overflow-wrap: anywhere; }
+.sidebar-level-pill {
+  max-width: 120px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 12px !important;
+  line-height: 1.45;
+  background: color-mix(in srgb, var(--theme-accent) 4.71%, transparent);
+}
+.sidebar-career-name { margin-top: 8px; color: var(--theme-muted); line-height: 1.5; }
+.sidebar-progress-bar { height: 5px; margin-top: 14px; background: var(--ws-edge); }
+.sidebar-progress-meta { gap: 8px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.sidebar-progress-meta span { font-size: 12px !important; line-height: 1.5; color: var(--theme-muted); }
+.sidebar-scroll {
+  gap: 24px;
+  padding: 19px 12px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-edge-strong) transparent;
+}
+.sidebar-section { gap: 5px; }
+.sidebar-section-label { padding: 0 12px 7px; font-size: 11px !important; color: var(--theme-muted); letter-spacing: .12em; }
+.sidebar-nav-item {
+  position: relative;
+  min-height: 58px;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  transition: background-color var(--ws-fast) ease, border-color var(--ws-fast) ease,
+    transform var(--ws-medium) var(--ws-ease), box-shadow var(--ws-fast) ease;
+}
+.sidebar-nav-item::before {
+  position: absolute;
+  inset: 13px auto 13px -1px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--theme-accent);
+  opacity: 0;
+  transform: scaleY(.4);
+  transition: opacity var(--ws-fast) ease, transform var(--ws-medium) var(--ws-ease);
+  content: "";
+}
+.sidebar-nav-item.is-active {
+  border-color: color-mix(in srgb, var(--theme-accent) 36%, var(--ws-edge));
+  background: color-mix(in srgb, var(--theme-accent) 8%, var(--theme-surface));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 2.35%, transparent);
+}
+.sidebar-nav-item.is-active::before { opacity: 1; transform: scaleY(1); }
+.sidebar-nav-item:is(.is-highlight, .is-future):not(.is-active) {
+  border-color: transparent;
+  background: transparent;
+}
+.sidebar-nav-icon, .sidebar-stage-num {
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 20%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--theme-accent) 8%, var(--theme-surface));
+  transition: background-color var(--ws-fast) ease, transform var(--ws-medium) var(--ws-ease);
+}
+.sidebar-nav-copy { gap: 4px; }
+.sidebar-nav-copy strong { line-height: 1.35; font-size: 14px !important; font-weight: 650; }
+.sidebar-nav-copy small { line-height: 1.4; font-size: 12px !important; color: var(--theme-muted); }
+.sidebar-stage-trail { opacity: 1; color: var(--theme-muted); }
+.sidebar-badge { padding: 2px 6px; border-radius: 6px; font-size: 11px !important; line-height: 1.5; }
+.sidebar-footer { padding: 13px 16px max(16px, env(safe-area-inset-bottom)); border-color: var(--ws-edge); background: var(--theme-surface); }
+.sidebar-mini-btn { min-height: 44px; border-color: color-mix(in srgb, var(--theme-accent) 21.96%, transparent); background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent); }
+.sidebar-icon-chip { min-height: 44px; background: var(--ws-surface); }
+.sidebar-footer-row { gap: 8px; }
+.sidebar-nav-item:active:not(:disabled) { transform: translateX(2px); }
+
+/* Readable editorial rhythm, without altering the home hero or Buddy type. */
+.view-heading { gap: 15px; padding-block: clamp(32px, 4vw, 58px) 26px; }
+.view-heading h1 {
+  max-width: 1000px;
+  font-size: clamp(34px, 4.3vw, 58px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.view-heading > p { max-width: 76ch; color: var(--theme-muted); line-height: 1.75; }
+.view-heading > .eyebrow { color: var(--theme-accent); font-size: 12px !important; letter-spacing: .11em; line-height: 1.6; }
+.main-content { gap: 24px; }
+:is(.week-panel, .map-panel, .identity-studio, .jobs-tracker, .explore-panel,
+  .path-summary, .map-tip, .next-step-panel, .simulator-stage-card, .simulator-meters-card) {
+  border: 1px solid var(--ws-edge-strong);
+  border-radius: 20px;
+  background: var(--theme-surface) !important;
+  box-shadow: var(--ws-shadow);
+  backdrop-filter: none;
+}
+:is(.explore-panel, .identity-studio, .jobs-tracker) {
+  padding: clamp(20px, 2.4vw, 32px) !important;
+  margin-top: 0;
+}
+:is(.week-panel, .map-panel) .panel-heading { gap: 18px; }
+:is(.week-panel, .map-panel) .panel-heading h2,
+:is(.identity-header, .jobs-header, .explore-panel-heading, .simulator-head) h2 {
+  font-size: clamp(24px, 2.7vw, 32px) !important;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+:is(.identity-header, .jobs-header, .explore-panel-heading) { padding-bottom: 21px; border-bottom: 1px solid var(--ws-edge); margin-bottom: 22px; }
+:is(.week-panel, .map-panel) .panel-heading .eyebrow { margin-bottom: 10px; font-size: 12px !important; letter-spacing: .08em; }
+:is(.identity-eyebrow, .jobs-eyebrow, .explore-eyebrow) { font-size: 12px !important; letter-spacing: .09em; line-height: 1.6; }
+.explore-career-library { --module-accent: var(--theme-accent); }
+.explore-learn-panel { --module-accent: var(--theme-accent); }
+.explore-build-panel { --module-accent: var(--theme-accent); }
+.explore-opportunity-panel { --module-accent: var(--theme-accent); }
+.identity-studio { --module-accent: var(--theme-accent); }
+.jobs-tracker { --module-accent: var(--theme-accent); }
+.explore-panel .explore-eyebrow { color: var(--theme-accent) !important; }
+:is(.identity-studio, .jobs-tracker, .explore-panel) { border-top-color: color-mix(in srgb, var(--theme-accent) 45%, var(--ws-edge-strong)); }
+
+/* Nested cards stay quieter than the containing module. Inline module colors
+   are superseded only on real, explicitly named surface classes. */
+:is(.explore-career-card, .explore-project-idea, .explore-opportunity-card,
+  .explore-daily-plan, .explore-practice-challenge, .explore-skill-gap,
+  .identity-card, .jobs-card, .jobs-breakdown-card, .map-easy-card) {
+  min-width: 0;
+  border-color: var(--ws-edge-strong) !important;
+  border-radius: 15px !important;
+  background: var(--theme-surface) !important;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 1.96%, transparent) !important;
+  transition: border-color var(--ws-medium) ease, background-color var(--ws-medium) ease,
+    transform var(--ws-medium) var(--ws-ease), box-shadow var(--ws-medium) ease;
+}
+.explore-career-grid, .explore-project-ideas, .map-easy-list { gap: 16px !important; }
+.explore-career-card, .explore-project-idea, .explore-opportunity-card { padding: 22px !important; }
+.explore-career-card.is-expanded {
+  border-color: color-mix(in srgb, var(--theme-accent) 46.67%, transparent) !important;
+  box-shadow: inset 3px 0 var(--theme-accent) !important;
+}
+:is(.explore-career-card, .explore-project-idea, .explore-opportunity-card) :is(p, li) { line-height: 1.7 !important; }
+.explore-card-actions, .explore-opportunity-actions { gap: 10px !important; }
+.explore-career-facts > span {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  color: var(--theme-muted) !important;
+}
+.explore-career-facts { gap: 9px 18px !important; }
+.explore-category-chips { padding-block: 3px 8px !important; scrollbar-width: thin; scrollbar-color: var(--ws-edge-strong) transparent; }
+.explore-panel .explore-filter-chip { flex-shrink: 0; background: var(--theme-surface) !important; border-color: var(--ws-edge-strong) !important; }
+.explore-panel .explore-filter-chip.is-active {
+  border-color: var(--theme-accent) !important;
+  background: color-mix(in srgb, var(--theme-accent) 6.27%, transparent) !important;
+  color: var(--theme-text) !important;
+  box-shadow: inset 0 -2px var(--theme-accent);
+}
+:is(.identity-tabs, .map-mode-switch) { border-color: var(--ws-edge-strong); background: var(--theme-surface); border-radius: 13px; padding: 5px; gap: 5px; }
+.identity-tabs button { font-weight: 650; }
+.identity-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px var(--theme-accent); }
+.jobs-board { gap: 15px; }
+.jobs-stage { border-color: var(--ws-edge-strong); background: var(--theme-surface); }
+.jobs-stage-header { border-top: 2px solid var(--theme-accent); border-bottom-color: var(--ws-edge); }
+.jobs-stage-header h3 { font-size: 17px; }
+.jobs-card-copy p, .jobs-card-copy h4 { line-height: 1.5; }
+.jobs-stage-list { gap: 12px; padding: 12px; }
+.identity-check-row:focus-within { outline: 3px solid var(--theme-accent); outline-offset: 3px; }
+.identity-check-row { transition: border-color var(--ws-fast) ease, background-color var(--ws-fast) ease; }
+.identity-check-row.is-complete { border-color: color-mix(in srgb, var(--theme-accent) 40.00%, transparent); }
+
+/* Tactile actions and inputs, scoped away from independently owned screens. */
+:is(.left-sidebar, .topbar, .week-panel, .map-panel, .identity-studio, .jobs-tracker,
+  .explore-panel, .simulator-shell, .modal, .reminder-modal, .node-inspector,
+  .app-menu, .task-reminder-toast, .stage-step-footer) :is(button, a) {
+  transition: transform var(--ws-fast) var(--ws-ease), border-color var(--ws-fast) ease,
+    background-color var(--ws-fast) ease, color var(--ws-fast) ease,
+    box-shadow var(--ws-medium) ease;
+}
+:is(.left-sidebar, .topbar, .week-panel, .map-panel, .identity-studio, .jobs-tracker,
+  .explore-panel, .simulator-shell, .modal, .reminder-modal, .node-inspector,
+  .app-menu, .task-reminder-toast, .stage-step-footer) button:hover { filter: none; }
+:is(.week-panel, .map-panel, .identity-studio, .jobs-tracker, .explore-panel,
+  .simulator-shell, .modal, .reminder-modal, .node-inspector) button:active:not(:disabled) {
+  transform: translateY(1px) scale(.985);
+}
+:is(.week-panel, .identity-studio, .jobs-tracker, .explore-panel, .modal,
+  .reminder-modal, .node-inspector) :is(input, textarea, select) {
+  min-height: 50px;
+  border-radius: 11px;
+  border-color: var(--theme-edge-strong);
+  color: var(--theme-text);
+  background: var(--theme-bg) !important;
+  line-height: 1.55;
+  transition: border-color var(--ws-fast) ease, box-shadow var(--ws-fast) ease;
+}
+:is(.week-panel, .identity-studio, .jobs-tracker, .explore-panel, .modal,
+  .reminder-modal, .node-inspector) :is(input, textarea, select):focus {
+  border-color: var(--theme-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 7.84%, transparent);
+}
+:is(.week-panel, .identity-studio, .jobs-tracker, .explore-panel, .modal,
+  .reminder-modal) :is(input, textarea)::placeholder { color: var(--theme-muted); }
+:is(.left-sidebar, .topbar, .week-panel, .map-panel, .identity-studio, .jobs-tracker,
+  .explore-panel, .modal, .reminder-modal, .node-inspector, .app-menu) :focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+:is(.week-panel, .modal, .node-inspector) .primary-button {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-bg);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-bg) 20.00%, transparent), inset 0 1px color-mix(in srgb, var(--theme-text) 18.82%, transparent);
+}
+:is(.week-panel, .map-panel, .modal, .node-inspector) .secondary-button {
+  border-color: var(--ws-edge-strong);
+  background: var(--theme-surface);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 3.14%, transparent);
+}
+
+/* Tasks: a full-width hit target for completion, clear content/action hierarchy. */
+.week-panel { overflow: hidden; }
+.week-panel .panel-heading { flex-wrap: wrap; }
+.week-header-actions { gap: 10px; }
+.week-panel .task-list { padding-block: 8px; }
+.week-panel .task-item {
+  position: relative;
+  gap: 14px;
+  padding-block: 23px;
+  border-bottom-color: var(--ws-edge);
+  transition: background-color var(--ws-medium) ease, border-color var(--ws-medium) ease;
+}
+.week-panel .task-checkbox {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 11px;
+  margin-top: 0;
+  border-color: var(--theme-edge-strong);
+  box-shadow: none;
+}
+.week-panel .task-copy { padding-top: 2px; }
+.week-panel .task-copy > strong { font-weight: 700; line-height: 1.55; }
+.week-panel .task-copy > p { line-height: 1.7; }
+.week-panel .task-day { font-size: 11px !important; line-height: 1.5; letter-spacing: .1em; margin-bottom: 7px; }
+.week-panel .task-time { gap: 8px; margin-top: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.week-panel .task-time > i { width: 6px; height: 6px; box-shadow: none; }
+.week-panel .task-item.is-done { border-bottom-color: color-mix(in srgb, var(--theme-accent) 20.00%, transparent); }
+.week-panel .is-done .task-copy > strong { color: var(--theme-text); text-decoration-color: var(--theme-muted); }
+.week-panel .is-done .task-checkbox { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 7.84%, transparent); }
+.week-panel .is-done .task-time { color: var(--theme-accent); }
+.week-task-actions { flex-wrap: wrap; justify-content: flex-end; max-width: 94px; }
+.week-task-actions .icon-button { min-width: 42px; min-height: 42px; border-radius: 10px; background: var(--theme-surface); }
+.week-panel .weekly-budget { background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent); border-color: color-mix(in srgb, var(--theme-accent) 21.96%, transparent); }
+.week-panel .weekly-budget [role="progressbar"] { height: 5px !important; background: var(--ws-edge) !important; }
+.week-panel .weekly-budget strong { color: var(--theme-text); }
+.week-panel .week-progress { border-top: 1px solid var(--ws-edge); padding-top: 21px; }
+.week-panel .task-copy .add-task-form { margin: 18px 0 0; }
+:is(.progress-track, .jobs-progress-track, .sim-meter-track) { background: var(--ws-edge); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--theme-bg) 20.00%, transparent); }
+.progress-track > i { box-shadow: none; }
+:is(.progress-track > i, .sidebar-progress-bar > span, .jobs-progress-track > span,
+  .sim-meter-track > span, .path-fit-track > span, .explore-progress-track > span,
+  .weekly-budget [role="progressbar"] > i) {
+  transform-origin: left center;
+  transition: width 600ms var(--ws-ease) !important;
+}
+
+/* Map gestures and SVG positioning are deliberately left untouched. */
+.map-panel .map-heading-actions { padding: 23px 25px 12px; }
+.map-guide-strip { margin: 8px 25px 0; background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent); border-color: color-mix(in srgb, var(--theme-accent) 20.00%, transparent); line-height: 1.65; }
+.map-mode-btn { min-height: 44px; }
+.map-mode-btn.is-active { background: color-mix(in srgb, var(--theme-accent) 7.06%, transparent); box-shadow: inset 0 -2px var(--theme-accent); }
+.map-easy-list { padding: 22px 25px; }
+.map-easy-card { padding: 21px; border-left: 3px solid var(--theme-accent) !important; }
+.map-easy-card.is-done { background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent) !important; border-color: color-mix(in srgb, var(--theme-accent) 40.00%, transparent) !important; }
+.map-easy-card h3 { line-height: 1.4; }
+.map-easy-card p { color: var(--theme-muted); line-height: 1.7; }
+.map-easy-cta { padding-top: 12px; }
+.map-controls { background: color-mix(in srgb, var(--theme-surface) 96.08%, transparent); border-color: var(--ws-edge-strong); backdrop-filter: none; box-shadow: 0 8px 20px color-mix(in srgb, var(--theme-bg) 33.33%, transparent); }
+.map-controls button { min-height: 44px; min-width: 44px; }
+.map-node:hover, .map-node:focus-visible { filter: none; }
+.map-node:is(:hover, :focus-visible) > rect:first-child { stroke-width: 3.5; stroke-opacity: 1; fill: var(--theme-bg); }
+.map-node:focus-visible > circle:first-child { stroke-width: 4; }
+.map-node rect, .map-node circle, .map-node path { transition: stroke-width var(--ws-fast) ease, stroke-opacity var(--ws-fast) ease, fill var(--ws-fast) ease; }
+.map-legend { background: var(--theme-surface); border-color: var(--ws-edge); }
+.map-legend i { box-shadow: none; width: 8px; height: 8px; }
+.stage-step-footer { background: var(--theme-surface); border-color: var(--ws-edge-strong); box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 1.96%, transparent); padding: 20px 23px; }
+
+/* Overlays use linework and elevation instead of large blur effects. */
+:is(.modal-backdrop, .inspector-backdrop, .menu-backdrop) {
+  background: color-mix(in srgb, var(--theme-bg) 85.10%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.explore-modal-backdrop { background: color-mix(in srgb, var(--theme-bg) 85.10%, transparent) !important; backdrop-filter: none !important; }
+:is(.modal, .reminder-modal, .node-inspector, .app-menu, .explore-compare-modal) {
+  border-color: var(--ws-edge-strong) !important;
+  background: var(--theme-surface) !important;
+  box-shadow: 0 24px 72px color-mix(in srgb, var(--theme-bg) 53.33%, transparent), inset 0 1px color-mix(in srgb, var(--theme-text) 3.92%, transparent);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-edge-strong) transparent;
+}
+.modal { padding: 32px; }
+.modal > h2 { padding-right: 24px; line-height: 1.2; text-wrap: balance; }
+.modal .modal-intro { max-width: 70ch; line-height: 1.75; }
+.modal .modal-icon { margin-bottom: 18px; box-shadow: none; }
+.modal .onboarding-question { gap: 20px; }
+.onboarding-progress { margin-block: 25px; }
+.onboarding-dot, .deeper-quiz-progress li { transition: background-color var(--ws-medium) ease; }
+.onboarding-dot.active, .deeper-quiz-progress li.active { background: var(--theme-accent); box-shadow: none; }
+.onboarding-dot[aria-current="step"] { outline: 2px solid color-mix(in srgb, var(--theme-accent) 40.00%, transparent); outline-offset: 3px; }
+:is(.interest-option, .hours-options button, .onboarding-quiz-options button) { background: var(--theme-surface); border-color: var(--ws-edge-strong); box-shadow: none; }
+.interest-option { align-items: flex-start; padding: 17px; gap: 13px; }
+.interest-option .option-icon { margin: 0; }
+.interest-option strong { line-height: 1.45; }
+.interest-option.selected { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent); box-shadow: inset 3px 0 var(--theme-accent); }
+.hours-options button.selected { box-shadow: inset 0 -3px var(--theme-accent); }
+.onboarding-quiz-options button.selected { box-shadow: inset 3px 0 var(--theme-accent); }
+.onboarding-chip-explained { border-radius: 12px; }
+.sticky-onboarding-actions {
+  bottom: -32px;
+  margin: 24px -32px -32px;
+  padding: 20px 32px;
+  background: var(--theme-surface);
+  border-top-color: var(--ws-edge-strong);
+  backdrop-filter: none;
+  box-shadow: 0 -8px 20px color-mix(in srgb, var(--theme-bg) 26.67%, transparent);
+}
+.onboarding-selection-hint { line-height: 1.6; }
+.onboarding-step2-guide { background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent); border-color: color-mix(in srgb, var(--theme-accent) 21.96%, transparent); }
+.onboarding-step2-guide .onboarding-selection-hint { margin: 0; }
+.task-reminder-toast { border: 1px solid color-mix(in srgb, var(--theme-accent) 46.67%, transparent); border-left: 3px solid var(--theme-accent); background: var(--theme-surface); box-shadow: 0 16px 44px color-mix(in srgb, var(--theme-bg) 53.33%, transparent); padding: 20px; gap: 12px; }
+.task-reminder-close { min-width: 44px; min-height: 44px; }
+.task-reminder-toast p { line-height: 1.65; }
+.reminder-modal { max-height: min(88dvh, 900px); padding: 28px; gap: 23px; }
+.reminder-settings-card, .reminder-task-row { background: var(--theme-surface); border-color: var(--ws-edge-strong); }
+.reminder-task-row { padding: 16px; align-items: flex-start; }
+.reminder-task-row > div { min-width: 0; }
+.reminder-task-row strong { line-height: 1.5; overflow-wrap: anywhere; }
+.reminder-chips .chip { min-height: 44px; border-radius: 10px; }
+.reminder-chips .chip.is-active { background: color-mix(in srgb, var(--theme-accent) 6.27%, transparent); box-shadow: inset 0 -2px var(--theme-accent); }
+.toast { background: var(--theme-surface); border-color: color-mix(in srgb, var(--theme-accent) 40.00%, transparent); box-shadow: 0 12px 30px color-mix(in srgb, var(--theme-bg) 40.00%, transparent); }
+.simulator-stage-card, .simulator-meters-card { gap: 20px; }
+.sim-choice-btn { background: var(--theme-surface); border-color: var(--ws-edge-strong); line-height: 1.6; }
+.sim-choice-btn.is-picked { background: color-mix(in srgb, var(--theme-accent) 4.71%, transparent); box-shadow: inset 3px 0 var(--theme-accent); }
+.sim-choice-btn.is-dimmed { opacity: .7; }
+.sim-feedback-box { background: color-mix(in srgb, var(--theme-accent) 3.14%, transparent); border-color: color-mix(in srgb, var(--theme-accent) 40.00%, transparent); }
+
+/* Short, purposeful motion. Base content is visible and never depends on JS,
+   scroll observers, opacity:0, animation-fill-mode:both or a delayed reveal. */
+@keyframes ws-content-enter { from { transform: translateY(9px); } to { transform: translateY(0); } }
+@keyframes ws-nav-enter { from { transform: translateX(-6px); } to { transform: translateX(0); } }
+@keyframes ws-overlay-enter { from { opacity: .72; } to { opacity: 1; } }
+@keyframes ws-dialog-enter { from { transform: translateY(12px) scale(.99); } to { transform: translateY(0) scale(1); } }
+@keyframes ws-check-enter { from { transform: scale(.75); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes ws-feedback-enter { from { transform: translateY(5px); } to { transform: translateY(0); } }
+.main-content { animation: ws-content-enter var(--ws-enter) var(--ws-ease); }
+.sidebar-section { animation: ws-nav-enter 400ms var(--ws-ease); }
+.sidebar-section:nth-child(2) { animation-delay: 45ms; }
+:is(.explore-career-grid, .explore-project-ideas, .map-easy-list, .jobs-board) > * {
+  animation: ws-content-enter var(--ws-enter) var(--ws-ease);
+}
+:is(.explore-career-grid, .explore-project-ideas, .map-easy-list, .jobs-board) > :nth-child(2) { animation-delay: 40ms; }
+:is(.explore-career-grid, .explore-project-ideas, .map-easy-list, .jobs-board) > :nth-child(3) { animation-delay: 80ms; }
+:is(.explore-career-grid, .explore-project-ideas, .map-easy-list, .jobs-board) > :nth-child(n+4) { animation-delay: 120ms; }
+:is(.modal-backdrop, .inspector-backdrop, .menu-backdrop, .explore-modal-backdrop, .sidebar-backdrop) { animation: ws-overlay-enter 180ms ease-out; }
+:is(.modal, .reminder-modal, .explore-compare-modal, .task-reminder-toast) { animation: ws-dialog-enter 300ms var(--ws-ease); }
+:is(.task-item.is-done .task-checkbox svg, .identity-check-row.is-complete .identity-checkmark svg) { animation: ws-check-enter 300ms var(--ws-ease); }
+:is(.onboarding-question, .sim-feedback-box, .identity-feedback, .generated-project, .week-rebalance) { animation: ws-feedback-enter 300ms var(--ws-ease); }
+
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-nav-item:hover:not(:disabled) { transform: translateX(2px); border-color: var(--ws-edge-strong); background: var(--theme-surface); }
+  .sidebar-nav-item:hover .sidebar-nav-icon { transform: translateY(-1px); }
+  :is(.explore-career-card, .explore-project-idea, .explore-opportunity-card, .map-easy-card):hover {
+    transform: translateY(-2px);
+    border-color: var(--theme-edge-strong) !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--theme-bg) 20.00%, transparent), inset 0 1px color-mix(in srgb, var(--theme-text) 3.14%, transparent) !important;
+  }
+  .week-panel .task-item:hover { background: color-mix(in srgb, var(--theme-text) 1.18%, transparent); }
+  :is(.identity-studio, .jobs-tracker, .week-panel, .modal) .primary-button:hover:not(:disabled) { transform: translateY(-1px); }
+}
+@media (min-width: 1081px) {
+  .left-sidebar { animation: ws-nav-enter 420ms var(--ws-ease); }
+  .topbar .six-stage-tracker { animation: ws-content-enter 440ms var(--ws-ease); }
+}
+@media (min-width: 1081px) and (max-width: 1440px) {
+  .topbar .top-readiness { display: none; }
+  .has-left-sidebar .topbar { gap: 12px; padding-inline: 22px; }
+  .has-left-sidebar .topbar-right { gap: 8px; }
+  .six-stage-tracker .tracker-item button b { font-size: 12px !important; }
+  .six-stage-tracker .tracker-item > button { gap: 5px; padding-inline: 5px; }
+  .six-stage-tracker .tracker-item > svg { width: 10px; }
+  .jobs-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .left-sidebar { width: min(300px, calc(100vw - 32px)); visibility: hidden; transition: transform 300ms var(--ws-ease), visibility 300ms; }
+  .left-sidebar.is-open { z-index: 80; visibility: visible; transition: transform 300ms var(--ws-ease), visibility 0s; }
+  .sidebar-backdrop { z-index: 79; background: color-mix(in srgb, var(--theme-bg) 85.10%, transparent); }
+  .sidebar-close-mobile { min-height: 44px; min-width: 44px; }
+  .has-left-sidebar .topbar { gap: 12px; padding-inline: 20px; }
+  .topbar .six-stage-tracker { flex-basis: 100%; order: 3; }
+  .topbar .topbar-right { margin-left: auto; }
+  .has-left-sidebar .topbar { flex-wrap: wrap; }
+}
+@media (max-width: 720px) {
+  .topbar .six-stage-tracker { display: none; }
+  .has-left-sidebar .topbar { min-height: 74px; padding: 12px 16px; }
+  .topbar .top-readiness, .topbar .topbar-divider { display: none; }
+  .app-workspace > main { padding-inline: 16px; }
+  .view-heading { padding-block: 30px 23px; gap: 13px; }
+  .view-heading h1 { font-size: clamp(32px, 8.5vw, 44px); line-height: 1.15; }
+  .main-content { gap: 18px; }
+  :is(.identity-studio, .jobs-tracker, .explore-panel) { padding: 19px !important; border-radius: 17px; }
+  :is(.explore-career-card, .explore-project-idea, .explore-opportunity-card) { padding: 18px !important; }
+  .map-easy-list { grid-template-columns: 1fr; padding: 18px; gap: 13px !important; }
+  .map-panel .map-heading-actions { padding: 20px 18px 12px; }
+  .map-guide-strip { margin-inline: 18px; }
+  .map-mode-switch { width: 100%; }
+  .map-mode-btn { flex: 1; justify-content: center; }
+  .jobs-board { grid-template-columns: 1fr; }
+  .week-panel .task-item { flex-wrap: wrap; gap: 10px; }
+  .week-panel .task-copy { flex-basis: calc(100% - 76px); }
+  .week-task-actions { max-width: none; width: 100%; margin-left: 46px; justify-content: flex-start; gap: 8px !important; }
+  .week-task-actions .icon-button { min-width: 44px; min-height: 44px; }
+  .week-panel .task-checkbox { width: 36px; height: 36px; }
+  .full-week .task-copy > strong { font-size: 17px !important; }
+  .week-header-actions { width: 100%; }
+  .week-header-actions button { flex: 1 1 140px; }
+  .stage-step-footer { padding: 17px; gap: 14px; }
+  .stage-step-footer button { flex: 1 1 200px; }
+  .reminder-task-row { flex-wrap: wrap; }
+  .reminder-task-row > button { min-height: 44px; }
+  .task-reminder-toast { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px) {
+  .modal { padding: 32px 20px calc(23px + env(safe-area-inset-bottom)); }
+  .modal .sticky-onboarding-actions {
+    bottom: calc(-23px - env(safe-area-inset-bottom));
+    margin: 24px -20px calc(-23px - env(safe-area-inset-bottom));
+    padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+  }
+  .reminder-modal { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; padding: 26px 20px calc(23px + env(safe-area-inset-bottom)); }
+  .interest-options { grid-template-columns: 1fr; }
+  .interest-option { padding: 15px; }
+  .hours-options { grid-template-columns: 1fr; }
+  .hours-options button { min-height: 112px; }
+  .bottom-nav { border-top-color: var(--ws-edge-strong); background: var(--theme-surface); backdrop-filter: none; box-shadow: 0 -4px 18px color-mix(in srgb, var(--theme-bg) 20.00%, transparent); }
+  .bottom-nav button { transition: background-color var(--ws-fast) ease, border-color var(--ws-fast) ease, color var(--ws-fast) ease; }
+  .bottom-nav button[aria-current="page"], .bottom-nav button.active { box-shadow: inset 0 2px var(--theme-accent); }
+}
+@media (max-width: 380px) {
+  .has-left-sidebar .topbar { gap: 8px; padding-inline: 12px; }
+  .topbar .topbar-left { gap: 7px; }
+  .topbar .brand { gap: 5px; font-size: 16px !important; }
+  .topbar .brand > img { width: 28px; height: 28px; }
+  .has-left-sidebar .topbar-right { gap: 6px; }
+  .topbar .student-avatar { display: none; }
+  .app-workspace > main { padding-inline: 12px; }
+}
+
+/* Both motion controls are authoritative, including legacy inline transitions
+   and CSS animations in independently owned screens. No residual delay. */
+@media (prefers-reduced-motion: reduce) {
+  html, html *, html *::before, html *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-reduced-motion="true"],
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Keyboard entry point supplied by App; absent from the visual flow until used. */
+.workspace-skip {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 16px;
+  max-width: calc(100vw - 32px);
+  border: 2px solid var(--theme-accent);
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-bg) 53.33%, transparent);
+  font-weight: 750;
+  line-height: 1.5;
+  transform: translateY(calc(-100% - 20px));
+}
+.workspace-skip:focus,
+.workspace-skip:focus-visible { transform: translateY(0); outline: 3px solid var(--theme-accent); outline-offset: 3px; }
+#workspace-content:focus { outline: none; }
+
+/* Role-specific palette ownership: no inline semantic hue leaks into navigation. */
+.sidebar-nav-item { --nav-accent: var(--theme-accent) !important; color: var(--theme-text); }
+.sidebar-nav-item.is-active .sidebar-nav-copy strong { font-weight: 800; }
+:is(.sidebar-nav-icon, .sidebar-stage-num, .sidebar-badge, .sidebar-level-pill,
+  .sidebar-brand > span > span, .sidebar-mini-btn, .topbar .student-avatar) { color: var(--theme-accent); }
+.sidebar-nav-copy small { color: var(--theme-muted); }
+.six-stage-tracker .tracker-item > button { color: var(--theme-muted); }
+.six-stage-tracker .tracker-item > button > span { color: var(--theme-accent); background: var(--theme-surface); border-color: var(--theme-edge-strong); }
+.six-stage-tracker .tracker-item > button.current { color: var(--theme-text); font-weight: 750; }
+.six-stage-tracker .tracker-item > button.current > span { color: var(--theme-bg); background: var(--theme-accent); }
+:is(.week-panel, .map-panel, .identity-studio, .jobs-tracker, .explore-panel,
+  .simulator-shell, .modal, .reminder-modal, .node-inspector, .stage-step-footer) .primary-button {
+  color: var(--theme-bg) !important; background: var(--theme-accent) !important; border-color: var(--theme-accent) !important; box-shadow: none;
+}
+:is(.week-panel, .map-panel, .identity-studio, .jobs-tracker, .explore-panel,
+  .simulator-shell, .modal, .reminder-modal, .node-inspector, .stage-step-footer) .primary-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--theme-accent) 88%, var(--theme-text)) !important;
+}
+:is(.secondary-button, .identity-tabs button, .map-mode-btn, .sim-choice-btn) { color: var(--theme-text); }
+.identity-tabs button[aria-selected="true"], .map-mode-btn.is-active { color: var(--theme-text); font-weight: 800; }
+.identity-check-row.is-complete { border-left: 3px solid var(--theme-accent); }
+.identity-check-row.is-complete .identity-checkmark, .week-panel .is-done .task-checkbox { color: var(--theme-accent); }
+.map-easy-card.is-done { background: var(--theme-surface) !important; box-shadow: inset 3px 0 var(--theme-accent) !important; }
+:is(.progress-track > i, .sidebar-progress-bar > span, .jobs-progress-track > span,
+  .sim-meter-track > span, .path-fit-track > span, .explore-progress-track > span,
+  .weekly-budget [role="progressbar"] > i) { background: var(--theme-accent) !important; }
+.map-legend i, .week-panel .task-time > i { background: var(--theme-accent); }
+
+:is(.week-panel, .map-panel, .identity-studio, .jobs-tracker, .explore-panel,
+  .path-summary, .map-tip, .next-step-panel, .simulator-stage-card, .simulator-meters-card,
+  .modal, .reminder-modal, .node-inspector, .app-menu, .explore-compare-modal) { color: var(--theme-text); }
+:is(.explore-career-card, .explore-project-idea, .explore-opportunity-card, .identity-card, .jobs-card) { color: var(--theme-text); }
+:is(.interest-option, .hours-options button, .onboarding-quiz-options button).selected { color: var(--theme-text); border-color: var(--theme-accent); font-weight: 800; }

@@ -1,0 +1,406 @@
+/* Final craft layer: import LAST, after setup/account/dashboard styles.
+   Material-only selectors preserve independently owned component layouts.
+   Motion lifecycle: keep a closing node mounted for 145ms, then unmount.
+   Hooks: data-leaving="true" (parent), data-glass-state="closing" (reusable),
+   .workspace-view-leaving (parent), data-glass-tab="enter|exit" (reusable).
+   Surface API: .glass-surface, .glass-card, .glass-overlay, .glass-tabs,
+   .glass-backdrop; use data-glass-depth="2|3" on sibling overlay roots.
+   Reduced motion: the owner must remove immediately; CSS disables animation. */
+:root {
+  --glass-ease: cubic-bezier(.22, 1, .36, 1);
+  --glass-enter-duration: 280ms;
+  --glass-exit-duration: 145ms;
+  --glass-tab-duration: 220ms;
+  --glass-z-navigation: 45;
+  --glass-z-scrim: 79;
+  --glass-z-drawer: 80;
+  --glass-z-overlay: 200;
+  --glass-z-nested: 240;
+  --glass-z-toast: 280;
+  --glass-z-immersive: 300;
+  --glass-edge: color-mix(in srgb, var(--theme-text) 15%, var(--theme-surface));
+  --glass-edge-lit: color-mix(in srgb, var(--theme-text) 28%, var(--theme-surface));
+  --glass-highlight: color-mix(in srgb, var(--theme-text) 10%, transparent);
+  --glass-gold-wash: color-mix(in srgb, var(--theme-accent) 7%, transparent);
+  --glass-shadow: 0 18px 50px color-mix(in srgb, var(--theme-bg) 56%, transparent),
+    0 3px 9px color-mix(in srgb, var(--theme-bg) 48%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--theme-text) 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--theme-bg) 65%, transparent);
+  --glass-overlay-shadow: 0 36px 100px color-mix(in srgb, var(--theme-bg) 82%, transparent),
+    0 10px 28px color-mix(in srgb, var(--theme-bg) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--theme-text) 20%, transparent),
+    inset 1px 0 0 color-mix(in srgb, var(--theme-text) 5%, transparent);
+  /* Opaque, visibly layered default: never depend on blur for contrast. */
+  --glass-paint: linear-gradient(155deg,
+    color-mix(in srgb, var(--theme-text) 8%, var(--theme-surface)),
+    var(--theme-surface) 48%, var(--theme-bg));
+  --glass-card-paint: linear-gradient(145deg,
+    color-mix(in srgb, var(--theme-text) 6%, var(--theme-surface)),
+    var(--theme-surface) 65%);
+  --glass-control-paint: linear-gradient(180deg,
+    color-mix(in srgb, var(--theme-text) 7%, var(--theme-surface)),
+    var(--theme-surface));
+  --glass-selected-paint: linear-gradient(145deg,
+    color-mix(in srgb, var(--theme-accent) 24%, var(--theme-surface)),
+    color-mix(in srgb, var(--theme-accent) 9%, var(--theme-surface)) 65%);
+  --glass-blur: none;
+  --glass-scrim-blur: none;
+}
+
+/* Standalone APIs provide borders and shape without imposing app layout. */
+.glass-surface, .glass-card, .glass-overlay {
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  color: var(--theme-text);
+}
+.glass-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: clamp(12px, 3vw, 34px);
+}
+
+/* Only supported browsers get translucent material. This changes the paint as
+   well as the blur, so the unsupported path is a distinct solid material. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-paint: radial-gradient(ellipse at 12% 0, var(--glass-gold-wash), transparent 58%),
+      linear-gradient(155deg, var(--glass-highlight), transparent 38%),
+      linear-gradient(180deg, color-mix(in srgb, var(--theme-surface) 88%, transparent),
+        color-mix(in srgb, var(--theme-surface) 78%, transparent));
+    --glass-card-paint: linear-gradient(145deg,
+      color-mix(in srgb, var(--theme-text) 6%, transparent), transparent 50%),
+      color-mix(in srgb, var(--theme-surface) 76%, transparent);
+    --glass-control-paint: linear-gradient(180deg,
+      color-mix(in srgb, var(--theme-text) 8%, transparent),
+      color-mix(in srgb, var(--theme-text) 1%, transparent)),
+      color-mix(in srgb, var(--theme-surface) 72%, transparent);
+    --glass-selected-paint: linear-gradient(145deg,
+      color-mix(in srgb, var(--theme-text) 12%, transparent), transparent 48%),
+      linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 22%, var(--theme-surface)),
+        color-mix(in srgb, var(--theme-accent) 9%, var(--theme-surface)));
+    --glass-blur: blur(24px) saturate(125%);
+    --glass-scrim-blur: blur(8px) saturate(85%);
+  }
+}
+
+/* Ambient light is static: no giant continuously animated blur layers. */
+.app-shell.has-left-sidebar {
+  background: radial-gradient(ellipse at 18% 0,
+    color-mix(in srgb, var(--theme-accent) 5%, transparent), transparent 46%),
+    radial-gradient(ellipse at 100% 45%,
+    color-mix(in srgb, var(--theme-text) 2%, transparent), transparent 55%), var(--theme-bg);
+}
+.left-sidebar, .left-sidebar.cos-navigation {
+  z-index: var(--glass-z-navigation);
+  background: linear-gradient(110deg, var(--glass-highlight), transparent 35%), var(--glass-paint);
+  border-right-color: var(--glass-edge);
+  box-shadow: 12px 0 42px color-mix(in srgb, var(--theme-bg) 28%, transparent),
+    inset -1px 0 color-mix(in srgb, var(--theme-text) 4%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+/* Do not add transforms/isolation to the workspace: fixed overlays must escape
+   the navigation layer. Decorative lighting uses backgrounds, not pseudo layers. */
+.has-left-sidebar .topbar {
+  background: var(--glass-paint);
+  border-bottom-color: var(--glass-edge);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 0 5px 24px color-mix(in srgb, var(--theme-bg) 25%, transparent),
+    inset 0 -1px color-mix(in srgb, var(--theme-text) 3%, transparent);
+}
+:is(.sidebar-top, .sidebar-footer, .bstudio-header, .bstudio-compose-area) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-text) 3%, transparent), transparent),
+    color-mix(in srgb, var(--theme-surface) 45%, transparent);
+  border-color: var(--glass-edge);
+}
+:is(.sidebar-student-card, .setup-frame, .glass-surface,
+  .panel, .week-panel, .map-panel, .identity-studio, .jobs-tracker,
+  .explore-panel, .path-summary, .map-tip, .next-step-panel,
+  .simulator-stage-card, .simulator-meters-card, .stage-step-footer,
+  .buddy-studio, .hw-journey, .hw-priority-card, .hw-side-card) {
+  background: var(--glass-paint) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.setup-frame {
+  background: radial-gradient(ellipse at 50% 0, var(--glass-gold-wash), transparent 56%), var(--theme-bg) !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.setup-header {
+  background: var(--glass-paint);
+  border-bottom-color: var(--glass-edge-lit);
+  box-shadow: inset 0 1px var(--glass-highlight), 0 12px 35px color-mix(in srgb, var(--theme-bg) 32%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.cos-sidebar-person {
+  background: var(--glass-card-paint);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px var(--glass-highlight), 0 5px 15px color-mix(in srgb, var(--theme-bg) 25%, transparent);
+}
+.cos-navigation .sidebar-nav-icon {
+  border: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
+  border-radius: 7px;
+  background: var(--glass-control-paint);
+  box-shadow: inset 0 1px var(--glass-highlight);
+}
+.setup-tab-strip > span {
+  border: 1px solid transparent;
+  transition: background-color 160ms ease, box-shadow 180ms ease, color 160ms ease;
+}
+.setup-tab-strip > span.is-current, .setup-step-tab.current {
+  background: var(--glass-selected-paint);
+  border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-surface));
+  color: var(--theme-text);
+  box-shadow: inset 0 1px var(--glass-highlight), inset 0 -2px color-mix(in srgb, var(--theme-accent) 75%, transparent),
+    0 4px 12px color-mix(in srgb, var(--theme-bg) 30%, transparent);
+}
+:is(.setup-tab-strip, .six-stage-tracker, .identity-tabs, .map-mode-switch,
+  .map-toggle-group, .week-mobile-tabs, .fs-tabs, .fs-horizon, .glass-tabs) {
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-bg) 45%, transparent), transparent),
+    var(--glass-control-paint);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--theme-bg) 55%, transparent),
+    0 1px 0 color-mix(in srgb, var(--theme-text) 7%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+:is(.setup-tab-strip, .glass-tabs) { padding: 5px; gap: 5px; }
+:is(.workspace-location, .account-shortcut) {
+  color: var(--theme-text);
+  border-color: var(--glass-edge-lit);
+  background: var(--glass-control-paint);
+  box-shadow: inset 0 1px var(--glass-highlight), 0 4px 12px color-mix(in srgb, var(--theme-bg) 35%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+:is(.sidebar-nav-item, .sidebar-mini-btn, .sidebar-icon-chip,
+  .secondary-button, .ghost-button, .icon-button, .sound-button,
+  .menu-trigger, .menu-button, .account-shortcut,
+  .map-controls, .explore-filter-chip, .reminder-chips .chip,
+  .bstudio-icon, .bstudio-followups button, .bstudio-creative,
+  .fs-secondary-button, .fs-close, .hw-secondary) {
+  background: var(--glass-control-paint) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--theme-text) 9%, transparent),
+    0 3px 9px color-mix(in srgb, var(--theme-bg) 22%, transparent);
+}
+.sidebar-nav-item:is(.is-highlight, .is-future):not(.is-active) {
+  background: var(--glass-control-paint);
+  border-color: var(--glass-edge);
+}
+:is(.sidebar-nav-icon, .sidebar-stage-num, .modal-icon, .option-icon,
+  .bstudio-mark, .bstudio-starter-icon, .hw-direction-icon) {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-accent) 15%, var(--theme-surface)), var(--theme-surface));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--theme-text) 12%, transparent),
+    0 3px 8px color-mix(in srgb, var(--theme-bg) 30%, transparent);
+}
+/* Selected controls remain recognizable by weight/edge as well as gold. */
+:is(.setup-tab-strip, .glass-tabs, .identity-tabs, .fs-tabs, .fs-horizon,
+  .week-mobile-tabs, .map-mode-switch) > button,
+.six-stage-tracker .tracker-item > button {
+  border-radius: 11px;
+  transition: background-color 160ms ease, border-color 160ms ease,
+    box-shadow 180ms ease, color 160ms ease, transform 180ms var(--glass-ease);
+}
+:is(.setup-tab-strip, .glass-tabs, .identity-tabs, .fs-tabs, .fs-horizon,
+  .week-mobile-tabs, .map-mode-switch) > button:is([aria-selected="true"], [aria-pressed="true"], .active, .is-active),
+.six-stage-tracker .tracker-item > button.current,
+.sidebar-nav-item.is-active,
+:is(.explore-filter-chip, .reminder-chips .chip).is-active {
+  color: var(--theme-text) !important;
+  font-weight: 800;
+  background: var(--glass-selected-paint) !important;
+  border-color: color-mix(in srgb, var(--theme-accent) 60%, var(--theme-surface)) !important;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 18%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--theme-accent) 78%, transparent),
+    0 4px 12px color-mix(in srgb, var(--theme-bg) 45%, transparent);
+}
+:is(.primary-button, .bstudio-send, .fs-primary-button, .hw-primary):not(:disabled) {
+  color: var(--theme-bg) !important;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--theme-accent) 86%, var(--theme-text)),
+    var(--theme-accent) 58%, color-mix(in srgb, var(--theme-accent) 90%, var(--theme-bg))) !important;
+  border-color: var(--theme-accent) !important;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 45%, transparent),
+    0 5px 16px color-mix(in srgb, var(--theme-bg) 48%, transparent) !important;
+}
+
+/* Overlay roots form explicit layers; nested surfaces do not flatten to black. */
+:is(.modal-backdrop, .inspector-backdrop, .menu-backdrop,
+  .explore-modal-backdrop, .glass-backdrop) {
+  z-index: var(--glass-z-layer, var(--glass-z-overlay));
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 0, var(--glass-gold-wash), transparent 60%),
+    color-mix(in srgb, var(--theme-bg) 68%, transparent) !important;
+  backdrop-filter: var(--glass-scrim-blur) !important;
+  -webkit-backdrop-filter: var(--glass-scrim-blur) !important;
+  animation: glass-backdrop-enter 180ms ease-out;
+}
+[data-glass-depth="2"] { --glass-z-layer: var(--glass-z-nested); }
+[data-glass-depth="3"] { --glass-z-layer: calc(var(--glass-z-nested) + 20); }
+:is(.modal, .reminder-modal, .node-inspector, .app-menu,
+  .explore-compare-modal, .bstudio-tools, .bstudio-confirm,
+  .task-reminder-toast, .toast, .glass-overlay) {
+  background: var(--glass-paint) !important;
+  border-color: var(--glass-edge-lit) !important;
+  box-shadow: var(--glass-overlay-shadow) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: glass-overlay-enter var(--glass-enter-duration) var(--glass-ease);
+}
+:is(.modal, .reminder-modal, .explore-compare-modal, .glass-overlay) { transform-origin: 50% 65%; }
+.app-menu { animation-name: glass-drawer-enter; transform-origin: right center; }
+.node-inspector { animation-name: glass-overlay-enter; }
+.bstudio-tools { z-index: 20; transform-origin: top right; }
+.toast { z-index: var(--glass-z-toast); animation-name: glass-toast-enter; }
+.task-reminder-toast { z-index: var(--glass-z-toast); }
+.future-self-root { z-index: var(--glass-z-immersive); }
+/* Explicit named cards, never a blanket background on every overlay descendant. */
+:is(.glass-card, .menu-section, .reminder-settings-card, .reminder-task-row,
+  .interest-option, .hours-options button, .onboarding-quiz-options button,
+  .onboarding-chip-explained, .inspector-why, .path-pick-card,
+  .explore-career-card, .explore-project-idea, .explore-opportunity-card,
+  .explore-daily-plan, .explore-practice-challenge, .explore-skill-gap,
+  .identity-card, .jobs-card, .jobs-breakdown-card, .map-easy-card,
+  .sim-choice-btn, .bstudio-starter, .bstudio-task, .bstudio-composer,
+  .bstudio-message--user, .hw-path-card, .hw-stage,
+  .fs-panel, .fs-event, .fs-scenarios article, .fs-start-task, .fs-passport) {
+  background: var(--glass-card-paint) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 11%, transparent),
+    0 6px 18px color-mix(in srgb, var(--theme-bg) 28%, transparent) !important;
+}
+:is(.modal, .reminder-modal, .node-inspector, .app-menu, .glass-overlay)
+  :is(.panel, .glass-card, .menu-section, .reminder-settings-card,
+    .reminder-task-row, .interest-option, .hours-options button) {
+  background: var(--glass-card-paint) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 13%, transparent),
+    0 5px 16px color-mix(in srgb, var(--theme-bg) 38%, transparent) !important;
+}
+:is(.interest-option, .hours-options button, .onboarding-quiz-options button).selected {
+  background: var(--glass-selected-paint) !important;
+  border-color: var(--theme-accent) !important;
+  box-shadow: inset 3px 0 var(--theme-accent), inset 0 1px var(--glass-highlight) !important;
+}
+.sticky-onboarding-actions {
+  background: var(--glass-paint);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top-color: var(--glass-edge-lit);
+  box-shadow: 0 -8px 26px color-mix(in srgb, var(--theme-bg) 42%, transparent);
+}
+.workspace-skip { z-index: 10000; }
+
+/* No layout-shifting animation. Closing root blocks reactivation while mounted.
+   animationend handlers should check event.target===event.currentTarget. */
+@keyframes glass-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes glass-backdrop-exit { from { opacity: 1; } to { opacity: 0; } }
+@keyframes glass-overlay-enter {
+  from { opacity: .35; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes glass-overlay-exit {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(7px) scale(.99); }
+}
+@keyframes glass-drawer-enter { from { opacity: .4; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes glass-drawer-exit { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(24px); } }
+@keyframes glass-toast-enter { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes glass-toast-exit { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes glass-tab-enter { from { opacity: .45; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes glass-tab-exit { from { opacity: 1; } to { opacity: 0; } }
+:is([data-leaving="true"], [data-glass-state="closing"]) {
+  pointer-events: none;
+  animation: glass-backdrop-exit var(--glass-exit-duration) ease-in forwards !important;
+}
+:is(.modal-backdrop, .inspector-backdrop, .menu-backdrop, .explore-modal-backdrop, .glass-backdrop)
+  :is([data-leaving="true"], [data-glass-state="closing"]) {
+  animation-name: glass-overlay-exit !important;
+}
+:is(.modal-backdrop, .inspector-backdrop, .menu-backdrop, .explore-modal-backdrop, .glass-backdrop)
+  :is(.modal, .reminder-modal, .node-inspector, .app-menu, .explore-compare-modal, .glass-overlay) {
+  animation-duration: var(--glass-enter-duration);
+}
+:is(.modal-backdrop, .inspector-backdrop, .menu-backdrop, .explore-modal-backdrop, .glass-backdrop):is([data-leaving="true"], [data-glass-state="closing"])
+  > :is(.modal, .reminder-modal, .node-inspector, .explore-compare-modal, .glass-overlay) {
+  animation: glass-overlay-exit var(--glass-exit-duration) ease-in forwards !important;
+}
+.menu-backdrop:is([data-leaving="true"], [data-glass-state="closing"]) > .app-menu,
+.app-menu[data-glass-state="closing"] {
+  animation: glass-drawer-exit var(--glass-exit-duration) ease-in forwards !important;
+}
+.toast[data-glass-state="closing"] { animation: glass-toast-exit var(--glass-exit-duration) ease-in forwards !important; }
+:is([data-glass-tab="enter"], .glass-tab-enter) { animation: glass-tab-enter var(--glass-tab-duration) var(--glass-ease); }
+:is(.workspace-view-leaving, [data-glass-tab="exit"], .glass-tab-exit) {
+  pointer-events: none;
+  animation: glass-tab-exit var(--glass-exit-duration) ease-in forwards !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.sidebar-nav-item, .sidebar-mini-btn, .sidebar-icon-chip,
+    .secondary-button, .ghost-button, .account-shortcut, .bstudio-starter):hover:not(:disabled) {
+    border-color: var(--glass-edge-lit) !important;
+    box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 18%, transparent),
+      0 6px 18px color-mix(in srgb, var(--theme-bg) 40%, transparent);
+  }
+}
+@media (max-width: 1080px) {
+  .left-sidebar:is(.is-open, .is-present) { z-index: var(--glass-z-drawer); }
+  .sidebar-backdrop {
+    z-index: var(--glass-z-scrim);
+    background: color-mix(in srgb, var(--theme-bg) 68%, transparent);
+    backdrop-filter: var(--glass-scrim-blur);
+    -webkit-backdrop-filter: var(--glass-scrim-blur);
+  }
+}
+@media (max-width: 640px) {
+  .bottom-nav {
+    background: var(--glass-paint);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-top-color: var(--glass-edge-lit);
+    box-shadow: 0 -8px 28px color-mix(in srgb, var(--theme-bg) 40%, transparent);
+  }
+}
+/* More opaque glass is a user preference, not a different palette. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-paint: linear-gradient(155deg, color-mix(in srgb, var(--theme-text) 8%, var(--theme-surface)), var(--theme-surface) 60%, var(--theme-bg));
+    --glass-card-paint: linear-gradient(145deg, color-mix(in srgb, var(--theme-text) 6%, var(--theme-surface)), var(--theme-surface));
+    --glass-control-paint: linear-gradient(180deg, color-mix(in srgb, var(--theme-text) 7%, var(--theme-surface)), var(--theme-surface));
+    --glass-blur: none;
+    --glass-scrim-blur: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, html *, html *::before, html *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-reduced-motion="true"], html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media print {
+  .future-self-passport, .future-self-passport * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .future-self-passport { background: var(--theme-text) !important; color: var(--theme-bg) !important; }
+  .future-self-passport * { color: var(--theme-bg) !important; border-color: var(--theme-bg) !important; }
+}
